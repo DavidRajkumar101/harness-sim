@@ -1,0 +1,28 @@
+{
+  "name": "opencode-sim",
+  "version": "0.1.0",
+  "description": "Self-Improvement Memory (SIM) for OpenCode harnesses: auto-detect policy-model switches and remember why each harness edit exists",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "plugin",
+    "harness",
+    "self-improvement",
+    "prompt",
+    "memory",
+    "sim",
+    "model-switching"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  }
+}
