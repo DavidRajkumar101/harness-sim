@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sim": {
+      "command": "npx",
+      "args": ["-y", "-p", "opencode-sim", "sim", "mcp"]
+    }
+  }
+}

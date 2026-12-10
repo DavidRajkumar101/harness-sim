@@ -1,0 +1,11 @@
+// Merge the "sim" server into your existing opencode.json(c) mcp.servers object.
+{
+  "mcp": {
+    "servers": {
+      "sim": {
+        "type": "local",
+        "command": ["npx", "-y", "-p", "opencode-sim", "sim", "mcp"]
+      }
+    }
+  }
+}
