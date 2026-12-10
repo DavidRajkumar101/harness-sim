@@ -2,7 +2,7 @@
   "mcpServers": {
     "sim": {
       "command": "npx",
-      "args": ["-y", "-p", "opencode-sim", "sim", "mcp"]
+      "args": ["-y", "-p", "harness-sim", "sim", "mcp"]
     }
   }
 }

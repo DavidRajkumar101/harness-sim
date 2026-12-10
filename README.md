@@ -1,4 +1,4 @@
-# opencode-sim
+# harness-sim
 
 **Self-Improvement Memory (SIM) for LLM-agent harnesses.**
 
@@ -47,7 +47,7 @@ node bin/sim.mjs status --project /path/to/project
 When published:
 
 ```sh
-npx -y -p opencode-sim sim bootstrap --project /path/to/project
+npx -y -p harness-sim sim bootstrap --project /path/to/project
 ```
 
 ### MCP (Claude Code, Cursor, Cline, OpenCode, other MCP clients)
@@ -55,7 +55,7 @@ npx -y -p opencode-sim sim bootstrap --project /path/to/project
 Use the adapter config for your client from [`adapters/`](adapters/README.md). The standard command is:
 
 ```sh
-npx -y -p opencode-sim sim mcp
+npx -y -p harness-sim sim mcp
 ```
 
 For a local checkout, use:
@@ -65,7 +65,7 @@ For a local checkout, use:
   "mcpServers": {
     "sim": {
       "command": "node",
-      "args": ["/absolute/path/to/opencode-sim/mcp.mjs"]
+      "args": ["/absolute/path/to/harness-sim/mcp.mjs"]
     }
   }
 }
@@ -76,7 +76,7 @@ MCP tools: `sim_status`, `sim_bootstrap`, `sim_record`, `sim_update`, `sim_switc
 ### OpenCode automatic detection
 
 ```sh
-opencode plugin add github:<you>/opencode-sim
+opencode plugin add github:negos-team/harness-sim
 ```
 
 or copy `src/index.ts` to `~/.config/opencode/plugins/sim-model-detect/index.ts`.

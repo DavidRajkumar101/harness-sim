@@ -11,8 +11,8 @@ They contain no harness-optimization logic of their own.
 | Cline | `cline/.clinerules/sim.md` | `cline/mcp.json` | Manual |
 
 The MCP snippets use the published package runner:
-`npx -y -p opencode-sim sim mcp`.
-For a local checkout, replace that command with `node /absolute/path/to/opencode-sim/mcp.mjs`.
+`npx -y -p harness-sim sim mcp`.
+For a local checkout, replace that command with `node /absolute/path/to/harness-sim/mcp.mjs`.
 
 MCP capability varies by client/version. Where MCP is unavailable, the same operations
 work through the CLI and instruction adapter.

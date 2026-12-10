@@ -41,7 +41,7 @@ test("MCP handler covers initialize, list, calls, notifications, and errors", as
   const dir = await project("handler")
   const options = { projectDir: dir }
   const init = await handleRequest({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }, options)
-  assert.equal(init.result.serverInfo.name, "opencode-sim")
+  assert.equal(init.result.serverInfo.name, "harness-sim")
   const notification = await handleRequest({ jsonrpc: "2.0", method: "notifications/initialized" }, options)
   assert.equal(notification, null)
   const list = await handleRequest({ jsonrpc: "2.0", id: 2, method: "tools/list" }, options)
@@ -73,7 +73,7 @@ test("MCP stdio accepts newline-delimited JSON-RPC and ignores notifications", a
   assert.equal(run.status, 0, run.stderr)
   const responses = run.stdout.trim().split("\n").filter(Boolean).map((line) => JSON.parse(line))
   assert.equal(responses.length, 5)
-  assert.equal(responses[0].result.serverInfo.name, "opencode-sim")
+  assert.equal(responses[0].result.serverInfo.name, "harness-sim")
   assert.equal(responses[2].result.structuredContent.created, true)
   assert.equal(responses[3].result.isError, true)
   assert.equal(responses[4].error.code, -32601)

@@ -115,7 +115,7 @@ export async function handleRequest(request, { projectDir = process.cwd() } = {}
         return response(id, {
           protocolVersion: request.params?.protocolVersion ?? "2024-11-05",
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: "opencode-sim", version: VERSION },
+          serverInfo: { name: "harness-sim", version: VERSION },
         })
       case "ping":
         return response(id, {})
