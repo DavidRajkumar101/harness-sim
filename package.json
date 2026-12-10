@@ -4,6 +4,9 @@
   "description": "Self-Improvement Memory (SIM) for OpenCode harnesses: auto-detect policy-model switches and remember why each harness edit exists",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./core": "./core/sim.mjs",

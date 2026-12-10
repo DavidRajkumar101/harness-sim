@@ -1,17 +1,47 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
-import { dirname, join, resolve } from "node:path"
+import { mkdir, open, readFile, rename, unlink, writeFile } from "node:fs/promises"
+import { dirname, isAbsolute, join, resolve } from "node:path"
 
 const MEMORY_REL = join(".opencode", "harness-memory")
 const STATE_FILE = ".model-state.json"
+const LOCK_FILE = ".sim.lock"
 
 export function resolvePaths(projectDir = ".") {
   const root = resolve(projectDir)
-  const memoryDir = join(root, MEMORY_REL)
+  const configured = process.env.SIM_HOME?.trim()
+  const memoryDir = configured
+    ? isAbsolute(configured) ? resolve(configured) : resolve(root, configured)
+    : join(root, MEMORY_REL)
   return {
     projectDir: root,
     memoryDir,
     simPath: join(memoryDir, "SIM.md"),
     statePath: join(memoryDir, STATE_FILE),
+    lockPath: join(memoryDir, LOCK_FILE),
+  }
+}
+
+const sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms))
+
+async function withLock(projectDir, operation) {
+  const { memoryDir, lockPath } = resolvePaths(projectDir)
+  await mkdir(memoryDir, { recursive: true })
+  let handle
+  for (let attempt = 0; attempt < 200; attempt++) {
+    try {
+      handle = await open(lockPath, "wx")
+      await handle.writeFile(JSON.stringify({ pid: process.pid, at: new Date().toISOString() }))
+      break
+    } catch (error) {
+      if (error?.code !== "EEXIST") throw error
+      if (attempt === 199) throw new Error(`SIM memory is locked by another process: ${lockPath}`)
+      await sleep(25)
+    }
+  }
+  try {
+    return await operation()
+  } finally {
+    if (handle) await handle.close().catch(() => {})
+    await unlink(lockPath).catch(() => {})
   }
 }
 
@@ -162,7 +192,7 @@ function addIndexRow(text, id, input) {
   return lines.join(eol)
 }
 
-export async function recordAttempt(projectDir, input = {}) {
+async function recordAttemptUnlocked(projectDir, input = {}) {
   required(input.rootCause, "rootCause")
   required(input.modification, "modification")
   let text = await readMemory(projectDir)
@@ -194,7 +224,11 @@ export async function recordAttempt(projectDir, input = {}) {
   return { entryId: id, attemptId: "A01", createdEntry: true, path: resolvePaths(projectDir).simPath }
 }
 
-export async function updateAttempt(projectDir, input = {}) {
+export async function recordAttempt(projectDir, input = {}) {
+  return withLock(projectDir, () => recordAttemptUnlocked(projectDir, input))
+}
+
+async function updateAttemptUnlocked(projectDir, input = {}) {
   const id = required(input.id, "id")
   let text = (await readMemory(projectDir)).replace(/\r\n/g, "\n")
   const eol = eolOf(await readMemory(projectDir))
@@ -216,26 +250,41 @@ export async function updateAttempt(projectDir, input = {}) {
       break
     }
   }
-  const replaceField = (field, value) => {
+  const replaceAttemptField = (field, value) => {
     if (value === undefined) return
     const index = lines.findIndex((line, i) =>
       i >= attemptStart && i < attemptEnd && line.startsWith(`- **${field}:**`)
     )
     if (index !== -1) lines[index] = `- **${field}:** ${cleanCell(value)}`
   }
-  replaceField("Observed", input.observed)
-  replaceField("Decision", input.decision)
-  if (input.status !== undefined) {
+  const replaceEntryField = (field, value, indexCell) => {
+    if (value === undefined) return
+    const cleaned = cleanCell(value)
     const index = lines.findIndex((line, i) =>
-      i >= entry.index && i < entry.end && line.startsWith("- **Status:**")
+      i >= entry.index && i < entry.end && line.startsWith(`- **${field}:**`)
     )
-    if (index !== -1) lines[index] = `- **Status:** ${cleanCell(input.status)}`
+    if (index !== -1) lines[index] = `- **${field}:** ${cleaned}`
+    const indexRow = lines.findIndex((line) => line.startsWith(`| ${id} |`))
+    if (indexRow !== -1) {
+      const cells = lines[indexRow].split("|")
+      cells[indexCell] = ` ${cleaned} `
+      lines[indexRow] = cells.join("|")
+    }
   }
+  replaceAttemptField("Observed", input.observed)
+  replaceAttemptField("Decision", input.decision)
+  replaceEntryField("Status", input.status, 4)
+  replaceEntryField("Model-specific", input.modelSpecific, 3)
+  replaceEntryField("Artifact", input.artifact)
   await writeMemory(projectDir, lines.join("\n").replace(/\n/g, eol))
   return { entryId: id, attemptId, updated: true }
 }
 
-export async function appendSwitch(projectDir, input = {}) {
+export async function updateAttempt(projectDir, input = {}) {
+  return withLock(projectDir, () => updateAttemptUnlocked(projectDir, input))
+}
+
+async function appendSwitchUnlocked(projectDir, input = {}) {
   const from = required(input.from, "from")
   const to = required(input.to, "to")
   const original = await readMemory(projectDir)
@@ -269,8 +318,30 @@ export async function appendSwitch(projectDir, input = {}) {
   return { from, to, outcome: input.outcome ?? "pending", logged: true }
 }
 
+export async function appendSwitch(projectDir, input = {}) {
+  return withLock(projectDir, () => appendSwitchUnlocked(projectDir, input))
+}
+
+export function normalizeModel(value) {
+  const text = String(value ?? "").trim().toLowerCase()
+  if (!text) return ""
+  if (/kimi|moonshot/.test(text)) return "kimi"
+  if (/claude|anthropic|opus|sonnet|haiku/.test(text)) return "claude"
+  if (/openai|gpt-|\bgpt\b|\bo[134](?:-|\b)/.test(text)) return "openai"
+  if (/gemini|google/.test(text)) return "gemini"
+  if (/deepseek/.test(text)) return "deepseek"
+  if (/grok|xai/.test(text)) return "grok"
+  return text
+}
+
+export function modelMatches(target, text) {
+  const wanted = normalizeModel(target)
+  const haystack = String(text ?? "").toLowerCase()
+  return Boolean(wanted) && (normalizeModel(haystack).includes(wanted) || haystack.includes(String(target).toLowerCase()))
+}
+
 function targetInText(target, text) {
-  return target && text.toLowerCase().includes(target.toLowerCase())
+  return modelMatches(target, text)
 }
 
 export async function consult(projectDir, targetModel) {
