@@ -10,8 +10,9 @@ import {
   updateAttempt,
   validate,
 } from "./core/sim.mjs"
+import { compareEvals, listEvals, runEval } from "./core/evals.mjs"
 
-const VERSION = "0.2.0"
+const VERSION = "0.3.0"
 
 export const toolDefinitions = [
   { name: "sim_status", description: "Read SIM memory status", inputSchema: { type: "object", properties: {} } },
@@ -52,6 +53,28 @@ export const toolDefinitions = [
     description: "Recommend keep/revise/replace/remove for a target model",
     inputSchema: { type: "object", properties: { targetModel: { type: "string" } }, required: ["targetModel"] },
   },
+  {
+    name: "sim_eval_run",
+    description: "Run a trusted local canary command and store its result",
+    inputSchema: {
+      type: "object",
+      properties: {
+        name: { type: "string" }, command: { type: "string" }, model: { type: "string" },
+        timeoutMs: { type: "number" }, entryId: { type: "string" }, attemptId: { type: "string" }, decision: { type: "string" },
+      },
+      required: ["command", "model"],
+    },
+  },
+  {
+    name: "sim_eval_compare",
+    description: "Compare the latest canary reports for two models",
+    inputSchema: {
+      type: "object",
+      properties: { name: { type: "string" }, from: { type: "string" }, to: { type: "string" } },
+      required: ["from", "to"],
+    },
+  },
+  { name: "sim_eval_list", description: "List stored canary reports", inputSchema: { type: "object", properties: {} } },
   { name: "sim_validate", description: "Validate SIM.md structure", inputSchema: { type: "object", properties: {} } },
 ]
 
@@ -63,6 +86,9 @@ export async function executeTool(name, args = {}, projectDir = process.cwd()) {
     case "sim_update": return updateAttempt(projectDir, args)
     case "sim_switch": return appendSwitch(projectDir, args)
     case "sim_consult": return consult(projectDir, args.targetModel)
+    case "sim_eval_run": return runEval(projectDir, args)
+    case "sim_eval_compare": return compareEvals(projectDir, args)
+    case "sim_eval_list": return listEvals(projectDir)
     case "sim_validate": return validate(projectDir)
     default: throw new Error(`unknown tool: ${name}`)
   }

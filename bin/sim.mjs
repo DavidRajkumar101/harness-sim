@@ -20,6 +20,9 @@ Commands:
   switch                    Log a model switch (--from OLD --to NEW)
   consult                   Recommend keep/revise/remove (--model MODEL)
   validate                  Validate SIM.md structure
+  eval run                  Run a canary command (--command CMD --model MODEL)
+  eval compare              Compare latest reports (--from OLD --to NEW)
+  eval list                 List stored eval reports
   mcp                       Start the MCP stdio server
 
 Record options: --root-cause TEXT --modification TEXT [--rationale TEXT]
@@ -85,6 +88,17 @@ async function main() {
     case "validate":
       result = await validate(project)
       break
+    case "eval": {
+      const { runEval, compareEvals } = await import("../core/evals.mjs")
+      const action = positional[1]
+      if (action === "run") result = await runEval(project, { ...input, entryId: input.entryId ?? input.entry })
+      else if (action === "compare") result = await compareEvals(project, input)
+      else if (action === "list") {
+        const { listEvals } = await import("../core/evals.mjs")
+        result = await listEvals(project)
+      } else throw new Error("eval requires run, compare, or list")
+      break
+    }
     case "mcp": {
       const { startMcpServer } = await import("../mcp.mjs")
       startMcpServer({ projectDir: project })
