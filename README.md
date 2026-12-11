@@ -76,7 +76,7 @@ MCP tools: `sim_status`, `sim_bootstrap`, `sim_record`, `sim_update`, `sim_switc
 ### OpenCode automatic detection
 
 ```sh
-opencode plugin add github:negos-team/harness-sim
+opencode plugin add github:DavidRajkumar101/harness-sim
 ```
 
 or copy `src/index.ts` to `~/.config/opencode/plugins/sim-model-detect/index.ts`.

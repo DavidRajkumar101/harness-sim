@@ -7,7 +7,7 @@
 
 This file implements **SIM** — the running log of harness tuning decisions for
 this project. It works with the `harness-memory` skill and the `sim.model-detect`
-plugin from [`harness-sim`](https://github.com/negos-team/harness-sim).
+plugin from [`harness-sim`](https://github.com/DavidRajkumar101/harness-sim).
 
 - **Harness** = the prompt/instruction scaffolding that wraps the LLM:
   `AGENTS.md`, project skills (`.opencode/skills/`), plans, `opencode.json(c)`,
