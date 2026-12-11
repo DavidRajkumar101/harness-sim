@@ -1,10 +1,75 @@
-# harness-sim
+<h1 align="center">harness-sim</h1>
 
-**Self-Improvement Memory (SIM) for LLM-agent harnesses.**
+<p align="center">
+  <b>Self-Improvement Memory for LLM-agent harnesses</b><br>
+  Switch models without losing what worked — remember <i>why</i> every prompt, rule, and skill exists.
+</p>
 
-When you switch the LLM behind your coding agent (Kimi → Claude → OpenAI → anything), prompts, rules, skills, and plans tuned for the old model silently regress — and the *why* behind each one is forgotten. SIM keeps a structured memory of every harness tuning decision (root cause → edit → predicted vs. observed outcome → model) and helps you revisit those decisions deliberately.
+<p align="center">
+  <a href="https://www.npmjs.com/package/harness-sim"><img src="https://img.shields.io/npm/v/harness-sim.svg" alt="npm version"></a>
+  <a href="https://github.com/DavidRajkumar101/harness-sim/actions"><img src="https://img.shields.io/github/actions/workflow/status/DavidRajkumar101/harness-sim/ci.yml?label=CI" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License: MIT"></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D22-blue.svg" alt="Node >= 22"></a>
+</p>
 
-**One shared core. Multiple harness adapters. Local-first. Git-native. No SaaS. No API keys.**
+<p align="center">
+  <b>One shared core · thin adapters for OpenCode, Claude Code, Cursor, Cline · local-first · git-native · no SaaS · no API keys</b>
+</p>
+
+---
+
+## The problem
+
+You spent weeks tuning `AGENTS.md`, skills, and rules for **Kimi**. Then you
+switch to **Claude** — and half of it silently regresses. Worse, nobody
+remembers *why* each rule was added in the first place.
+
+## The fix
+
+```
+                 ┌──────────────────────────────────────────────┐
+   model switch  │  🔍 detect (OpenCode plugin) / sim switch    │
+   kimi ───────► │  📒 log to Model-switches ledger in SIM.md   │
+                 │  🧭 consult → keep / revise / remove per rule│
+                 │  🚨 proactive advisory + canary eval compare │
+                 └──────────────┬───────────────────────────────┘
+                                ▼
+              <project>/.opencode/harness-memory/SIM.md   (plain git-committed Markdown)
+              evals/reports.jsonl                            (per-model canary evidence)
+```
+
+Every harness tuning decision is recorded as **root cause → edit → predicted
+vs. observed outcome → model**, so the next model switch is a deliberate
+review, not a silent regression.
+
+| | Doing nothing | Ad-hoc notes | **harness-sim** |
+| --- | --- | --- | --- |
+| Remembers *why* each rule exists | ❌ | ⚠️ scattered | ✅ structured, per-project |
+| Detects model switches automatically | ❌ | ❌ | ✅ OpenCode plugin (others: one command) |
+| Tells you what to keep/revise/remove on switch | ❌ | ❌ | ✅ `sim consult` |
+| Proves the new model didn't regress | ❌ | ❌ | ✅ canary eval + compare |
+| Git-native, local-first, no SaaS | — | ⚠️ | ✅ plain Markdown in your repo |
+
+## Demo
+
+> 🎬 **Demo GIF goes here** — record a 20-second terminal session:
+> `sim bootstrap` → `sim record` → switch model in OpenCode → ledger row
+> appears → advisory fires. (Use `asciinema rec` + `agg`, or `terminalizer`.)
+
+![demo placeholder](docs/assets/demo.gif)
+
+## Quick start (30 seconds)
+
+```sh
+npx -y -p harness-sim sim bootstrap --project .
+npx -y -p harness-sim sim status    --project .
+```
+
+OpenCode users get **automatic** switch detection:
+
+```sh
+opencode plugin add github:DavidRajkumar101/harness-sim
+```
 
 ## What is universal vs. harness-specific?
 
@@ -16,7 +81,34 @@ When you switch the LLM behind your coding agent (Kimi → Claude → OpenAI →
 | Auto-detect model switches | ❌ | ❌ (client-dependent) | ✅ |
 | Works without an LLM/API key | ✅ | ✅ | ✅ |
 
-There is **no single native plug-in ABI shared by every harness**. This package therefore ships one dependency-free implementation with thin adapters rather than pretending the same binary hooks into every client.
+There is **no single native plug-in ABI shared by every harness**. This package
+therefore ships one dependency-free implementation with thin adapters rather
+than pretending the same binary hooks into every client.
+
+## How it works
+
+```sh
+# Record a tuning decision
+sim record --root-cause "Agent claims completion without testing" \
+  --modification "Require verification output before success claims" \
+  --model kimi --project .
+
+# After observing it
+sim update --id P-02 --attempt A01 --observed "Worked on kimi" --decision kept --project .
+
+# When changing models
+sim consult --model claude --project .
+sim switch  --from kimi --to claude --outcome pending --project .
+
+# Prove the new model didn't regress (canary)
+sim eval run     --name unit --command "npm test" --model kimi     --project .
+sim eval run     --name unit --command "npm test" --model claude   --project .
+sim eval compare --name unit --from kimi --to claude               --project .
+```
+
+The OpenCode plugin performs switch detection and the ledger write
+automatically on a real model change; other adapters call `consult`/`switch`
+when you report the change.
 
 ## Package contents
 
@@ -24,12 +116,12 @@ There is **no single native plug-in ABI shared by every harness**. This package 
 | --- | --- | --- |
 | Universal core | `core/sim.mjs` | Memory, validation, switch logging, consult recommendations |
 | Canary engine | `core/evals.mjs` | Real command execution, per-model reports, regression comparison |
-| Universal CLI | `bin/sim.mjs` | `sim status|record|update|switch|consult|validate|bootstrap|eval|mcp` |
-| MCP server | `mcp.mjs` | Stdio JSON-RPC tools for MCP-capable clients |
+| Universal CLI | `bin/sim.mjs` | `sim status\|record\|update\|switch\|consult\|validate\|bootstrap\|eval\|mcp` |
+| MCP server | `mcp.mjs` | Stdio JSON-RPC tools (`sim_status`, `sim_record`, …) for MCP-capable clients |
 | OpenCode plugin | `src/index.ts` | Automatic per-session model-switch detection |
 | OpenCode skill | `skills/harness-memory/` | Record/update/consult/bootstrap workflow |
 | Memory template | `memory/SIM.md` | Drop-in per-project memory |
-| Validators/tests | `memory/validate.mjs`, `test/` | Structural guard + dependency-free test suite |
+| Validators/tests | `memory/validate.mjs`, `test/` | Structural guard + dependency-free test suite (19 tests) |
 | Adapters | `adapters/` | Claude Code, Cursor, Cline, OpenCode config/instructions |
 | Safe installer | `install.mjs` | Opt-in copies; never overwrites without `--force` |
 
@@ -94,38 +186,6 @@ node install.mjs --harness opencode --project /path/to/project
 
 Then `/reload` OpenCode (or restart).
 
-## Everyday use
-
-Record a tuning decision:
-
-```sh
-sim record \
-  --root-cause "Agent claims completion without testing" \
-  --modification "Require verification output before success claims" \
-  --rationale "False completion hides regressions" \
-  --predicted "Fewer false completion claims" \
-  --model kimi \
-  --model-specific no \
-  --project /path/to/project
-```
-
-After observing it:
-
-```sh
-sim update --id P-02 --attempt A01 \
-  --observed "Worked on kimi; untested on claude" \
-  --decision kept --project /path/to/project
-```
-
-When changing models:
-
-```sh
-sim consult --model claude --project /path/to/project
-sim switch --from kimi --to claude --outcome pending --project /path/to/project
-```
-
-The OpenCode plugin performs the switch detection and ledger write automatically on a real model change; other adapters call `consult`/`switch` when the user reports the change.
-
 ## Canary evaluations
 
 Run a trusted local command against each model and compare the latest reports:
@@ -158,7 +218,7 @@ Each `SIM.md` entry is one **root cause** with append-only **attempts**: modific
 ## Verification
 
 ```sh
-npm test                         # core + CLI + MCP + adapter tests
+npm test                         # core + CLI + MCP + adapter tests (19 tests)
 node memory/validate.mjs         # validate the template
 ```
 
@@ -171,6 +231,10 @@ Tests require no LLM, harness installation, network, or API key.
 - Memory is per-project by design.
 - This is the **memory + evidence layer**, not an automated harness optimizer. Canaries measure trusted commands; they do not LLM-judge free-form output quality.
 
+## Contributing
+
+PRs welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) — new harness adapters are the highest-impact contribution.
+
 ## License
 
-MIT — see `LICENSE`. Change the copyright holder to your name before publishing.
+MIT — see `LICENSE`.
