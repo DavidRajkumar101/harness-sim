@@ -33,6 +33,9 @@ There is **no single native plug-in ABI shared by every harness**. This package 
 | Adapters | `adapters/` | Claude Code, Cursor, Cline, OpenCode config/instructions |
 | Safe installer | `install.mjs` | Opt-in copies; never overwrites without `--force` |
 
+See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the full component map, data
+model, concurrency model, switch-detection flow, and consult algorithm.
+
 ## Install
 
 ### Universal CLI (any harness, or no harness)

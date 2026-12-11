@@ -32,6 +32,7 @@
     "adapters",
     "install.mjs",
     "README.md",
+    "ARCHITECTURE.md",
     "LICENSE"
   ],
   "keywords": [
