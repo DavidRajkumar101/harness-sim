@@ -13,8 +13,8 @@
     "./mcp": "./mcp.mjs"
   },
   "bin": {
-    "sim": "./bin/sim.mjs",
-    "sim-mcp": "./mcp.mjs"
+    "sim": "bin/sim.mjs",
+    "sim-mcp": "mcp.mjs"
   },
   "scripts": {
     "test": "node --test",

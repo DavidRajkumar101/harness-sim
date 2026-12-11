@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run test suite
+        run: npm test
+      - name: Validate SIM.md template
+        run: node memory/validate.mjs
+      - name: Compile OpenCode plugin
+        run: npx --yes esbuild src/index.ts --bundle --platform=node --format=cjs --external:@opencode/plugin --outfile=dist/sim-plugin-check.cjs
