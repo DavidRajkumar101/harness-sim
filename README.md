@@ -240,6 +240,12 @@ Tests require no LLM, harness installation, network, or API key.
 
 PRs welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) — new harness adapters are the highest-impact contribution.
 
+## Security
+
+`sim eval run` executes local shell commands — only use it in trusted projects,
+and don't expose the eval MCP tools in untrusted workspaces. See
+[SECURITY.md](SECURITY.md) for the full policy and how to report vulnerabilities.
+
 ## License
 
 MIT — see `LICENSE`.
