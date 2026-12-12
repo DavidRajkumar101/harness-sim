@@ -61,9 +61,14 @@ review, not a silent regression.
 ## Quick start (30 seconds)
 
 ```sh
-npx -y -p harness-sim sim bootstrap --project .
-npx -y -p harness-sim sim status    --project .
+git clone https://github.com/DavidRajkumar101/harness-sim.git
+cd harness-sim
+node bin/sim.mjs bootstrap --project /path/to/your/project
+node bin/sim.mjs status    --project /path/to/your/project
 ```
+
+> Once `harness-sim` is published on npm, the same commands work as a
+> one-liner: `npx -y -p harness-sim sim bootstrap --project .`
 
 OpenCode users get **automatic** switch detection:
 
